@@ -103,7 +103,8 @@ struct ContentView: View {
         }
         .padding()
         .frame(width: 320)
-        .overlay(alignment: .topTrailing) {
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(alignment: .topLeading) {
             Button {
                 TimerWindowController.shared.closeTimerWindow()
             } label: {

@@ -8,6 +8,15 @@
 import AppKit
 import SwiftUI
 
+/// The timer window is a borderless panel, similar to the Spotlight search
+/// window. Borderless windows cannot become key unless `canBecomeKey` is
+/// overridden.
+final class TimerPanel: NSPanel {
+    override var canBecomeKey: Bool {
+        true
+    }
+}
+
 /// Owns the floating, always-on-top window which displays the timer.
 ///
 /// The window is an `NSPanel` configured to stay visible above other apps'
@@ -43,8 +52,12 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
 
     /// Closes the timer window. The window is kept around for the next
     /// call to `showTimerWindow()`.
+    ///
+    /// `performClose(_:)` cannot be used here: it is a no-op for windows
+    /// without a close button (this panel is borderless), so the window is
+    /// removed from the screen directly instead.
     func closeTimerWindow() {
-        panel?.performClose(nil)
+        panel?.orderOut(nil)
     }
 
     private func getOrCreatePanel() -> NSPanel {
@@ -58,16 +71,14 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
     }
 
     private func createPanel() -> NSPanel {
-        let panel = NSPanel(
+        let panel = TimerPanel(
             contentRect: NSRect(x: 0, y: 0, width: 320, height: 480),
-            styleMask: [.titled, .closable, .fullSizeContentView],
+            styleMask: [.borderless],
             backing: .buffered,
             defer: false
         )
 
         panel.title = "Timer"
-        panel.titleVisibility = .hidden
-        panel.titlebarAppearsTransparent = true
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
@@ -75,9 +86,10 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .utilityWindow
-        panel.standardWindowButton(.closeButton)?.isHidden = true
-        panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
-        panel.standardWindowButton(.zoomButton)?.isHidden = true
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.hasShadow = true
+        panel.delegate = self
 
         if let timerContext, let notificationsContext {
             let hostingController = NSHostingController(
@@ -92,9 +104,9 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         // Only position the window ourselves if the user hasn't previously
         // moved it
         if let savedFrame = UserDefaults.standard.string(forKey: Self.userFrameDefaultsKey) {
-            panel.setFrame(from: savedFrame)
+            panel.setFrame(NSRectFromString(savedFrame), display: false)
         } else {
-            panel.center()
+            positionAtTopRightOfScreen(panel)
         }
 
         return panel
