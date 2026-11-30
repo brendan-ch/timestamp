@@ -64,16 +64,6 @@ struct ContentView: View {
                 }
                 .hidden()
                 .keyboardShortcut(",", modifiers: .command)
-                
-                Menu {
-                    Button("Settings") {
-                        openSettingsWindow()
-                    }
-                    Button("Quit", action: quit)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .accessibilityLabel("Options")
-                }
             }
             .frame(minHeight: 32)
             
@@ -113,15 +103,24 @@ struct ContentView: View {
         }
         .padding()
         .frame(width: 320)
+        .overlay(alignment: .topLeading) {
+            Button {
+                TimerWindowController.shared.closeTimerWindow()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close window")
+            .padding(8)
+            .ignoresSafeArea(edges: .top)
+        }
     }
-    
+
     private func openSettingsWindow() {
         openWindow(id: "settings")
         NSApp.bringToFront(windowTitle: "Timestamp Settings")
-    }
-    
-    private func quit() {
-        NSApp.terminate(nil)
     }
 }
 

@@ -22,9 +22,7 @@ final class SettingsTests: TimestampBaseUITests {
         app.terminate()
         app.launch()
         app.statusItems.firstMatch.click()
-        
-        app.menuButtons["Options"].firstMatch.click()
-        app.menuItems["Settings"].firstMatch.click()
+        app.menuItems["Settings…"].firstMatch.click()
 
         XCTAssert(app.checkBoxes["Open on login"].waitForExistence(timeout: 5))
         XCTAssert(app.checkBoxes["Open on login"].value as? Int64 == 1)
@@ -75,7 +73,7 @@ final class SettingsTests: TimestampBaseUITests {
         breakTextField.typeText("15")
         
         app.terminate()
-        launchAndOpenMenuBarWindow()
+        launchAndShowTimerWindow()
         
         XCTAssert(app.staticTexts["Time remaining: 30:00"].waitForExistence(timeout: 5))
         app.radioButtons["Break"].click()

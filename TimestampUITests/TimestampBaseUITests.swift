@@ -34,16 +34,20 @@ class TimestampBaseUITests: XCTestCase {
         app.launchArguments += ["-focusIntervalSeconds", "1500", "-breakIntervalSeconds", "300"]
     }
     
-    func launchAndOpenMenuBarWindow() {
+    func launchAndShowTimerWindow() {
         app.launch()
-        app.statusItems.firstMatch.click()
+        
+        if !app.buttons["Start"].firstMatch.waitForExistence(timeout: 5) {
+            // The timer window is not open yet; open it via the menu bar menu
+            app.statusItems.firstMatch.click()
+            app.menuItems["Show Timer"].firstMatch.click()
+        }
     }
     
     func launchAndOpenSettings() {
-        launchAndOpenMenuBarWindow()
-        
-        app.menuButtons["Options"].firstMatch.click()
-        app.menuItems["Settings"].firstMatch.click()
+        app.launch()
+        app.statusItems.firstMatch.click()
+        app.menuItems["Settings…"].firstMatch.click()
     }
     
     // MARK: Reusable flows

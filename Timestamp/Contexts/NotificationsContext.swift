@@ -42,11 +42,18 @@ class NotificationsContext: NSObject, UNUserNotificationCenterDelegate {
     }
     
     // MARK: Responding to notification clicks
+    
+    /// Invoked when the user clicks a notification.
+    /// The handler must run on the main actor.
+    var defaultActionHandler: (() -> Void)?
+    
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        // "Click" the status bar item
-        // See https://stackoverflow.com/questions/74986904/how-do-i-show-the-menu-bar-window-programmatically-in-swiftui
-        let statusItem = NSApp.windows.first?.value(forKey: "statusItem") as? NSStatusItem
-        statusItem?.button?.performClick(nil)
-        NSApplication.shared.activate()
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else {
+            return
+        }
+        
+        await MainActor.run {
+            defaultActionHandler?()
+        }
     }
 }
