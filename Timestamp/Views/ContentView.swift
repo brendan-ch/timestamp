@@ -23,23 +23,14 @@ struct ContentView: View {
         }
     }
     
-    private var isRunning: Bool {
-        switch timerContext.state {
-        case .pending(_):
-            return false
-        case .running(_):
-            return true
-        }
-
-    }
     private var buttonText: String {
-        isRunning ? "Stop" : "Start"
+        timerContext.isRunning ? "Stop" : "Start"
     }
     
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                if !isRunning {
+                if !timerContext.isRunning {
                     Picker("Timer mode", selection: $timerModeSelection) {
                         Text("Focus").tag(TimerMode.focusMode)
                         Text("Break").tag(TimerMode.breakMode)
@@ -66,7 +57,10 @@ struct ContentView: View {
                 .keyboardShortcut(",", modifiers: .command)
             }
             .frame(minHeight: 32)
-            
+            // Keep the timer mode row clear of the X button in the window's
+            // top-leading corner
+            .padding(.top, 14)
+
             if !hideGrantNotificationPermissionCallout {
                 NotificationPermissionCalloutView() {
                     hideGrantNotificationPermissionCallout = true
@@ -78,7 +72,7 @@ struct ContentView: View {
             
             HStack {
                 Button {
-                    if isRunning {
+                    if timerContext.isRunning {
                         try? timerContext.stop()
                     } else {
                         try? timerContext.start()
@@ -114,7 +108,7 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close window")
-            .padding(8)
+            .padding(6)
         }
     }
 

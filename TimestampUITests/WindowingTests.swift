@@ -80,4 +80,21 @@ final class WindowingTests: TimestampBaseUITests {
         
         XCTAssertEqual(app.state, XCUIApplication.State.notRunning)
     }
+    
+    func testCmdWWithSettingsWindowFocusedClosesSettings() throws {
+        appendDefaultTimerLaunchArguments()
+        launchAndShowTimerWindow()
+        
+        app.statusItems.firstMatch.click()
+        app.menuItems["Settings…"].firstMatch.click()
+        
+        let focusTextField = app.textFields["Minutes for focus"]
+        XCTAssert(focusTextField.waitForExistence(timeout: 5))
+        
+        app.typeKey("w", modifierFlags: .command)
+        
+        // ⌘W should close the focused settings window, not the timer panel
+        XCTAssert(focusTextField.waitForNonExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Time remaining: 25:00"].exists)
+    }
 }

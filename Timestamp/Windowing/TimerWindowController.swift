@@ -46,6 +46,8 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         let panel = getOrCreatePanel()
 
         panel.makeKeyAndOrderFront(nil)
+        // Also needed for showing while the app is inactive (e.g. when the
+        // user clicks a notification while another app is frontmost)
         panel.orderFrontRegardless()
         NSApp.activate()
     }
@@ -60,6 +62,19 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         panel?.orderOut(nil)
     }
 
+    /// Closes the focused window: the timer panel when it is key, otherwise
+    /// whatever other window is key (e.g. the settings window).
+    ///
+    /// Used by the ⌘W menu item so that other windows keep their standard
+    /// close shortcut.
+    func closeFocusedWindow() {
+        if panel === NSApp.keyWindow {
+            closeTimerWindow()
+        } else {
+            NSApp.keyWindow?.performClose(nil)
+        }
+    }
+
     private func getOrCreatePanel() -> NSPanel {
         if let panel {
             return panel
@@ -71,6 +86,10 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
     }
 
     private func createPanel() -> NSPanel {
+        guard let timerContext, let notificationsContext else {
+            preconditionFailure("TimerWindowController must be configured before creating the timer panel")
+        }
+
         let panel = TimerPanel(
             contentRect: NSRect(x: 0, y: 0, width: 320, height: 480),
             styleMask: [.borderless],
@@ -79,7 +98,6 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         )
 
         panel.title = "Timer"
-        panel.isFloatingPanel = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -91,20 +109,35 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         panel.hasShadow = true
         panel.delegate = self
 
-        if let timerContext, let notificationsContext {
-            let hostingController = NSHostingController(
-                rootView: ContentView()
-                    .environment(timerContext)
-                    .environment(notificationsContext)
-            )
-            panel.contentViewController = hostingController
-            panel.setContentSize(hostingController.view.fittingSize)
-        }
+        let hostingController = NSHostingController(
+            rootView: ContentView()
+                .environment(timerContext)
+                .environment(notificationsContext)
+        )
+        hostingController.sizingOptions = .preferredContentSize
+        panel.contentViewController = hostingController
+        panel.setContentSize(hostingController.view.fittingSize)
+
+        // Keep the panel hugging its content when the content height changes
+        // (e.g. the notification permission callout being dismissed)
+        hostingController.addObserver(
+            self,
+            forKeyPath: "preferredContentSize",
+            options: [.new],
+            context: nil
+        )
 
         // Only position the window ourselves if the user hasn't previously
         // moved it
         if let savedFrame = UserDefaults.standard.string(forKey: Self.userFrameDefaultsKey) {
-            panel.setFrame(NSRectFromString(savedFrame), display: false)
+            let frame = NSRectFromString(savedFrame)
+            // Guard against restoring a frame which is off-screen (e.g. the
+            // display it was saved on is no longer connected)
+            if frame.width > 0, frame.height > 0, NSScreen.screens.contains(where: { $0.frame.intersects(frame) }) {
+                panel.setFrame(frame, display: false)
+            } else {
+                positionAtTopRightOfScreen(panel)
+            }
         } else {
             positionAtTopRightOfScreen(panel)
         }
@@ -123,6 +156,24 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
             NSStringFromRect(panel.frame),
             forKey: Self.userFrameDefaultsKey
         )
+    }
+
+    // MARK: NSKeyValueObserving
+
+    override func observeValue(
+        forKeyPath keyPath: String?,
+        of object: Any?,
+        change: [NSKeyValueChangeKey: Any]?,
+        context: UnsafeMutableRawPointer?
+    ) {
+        if keyPath == "preferredContentSize",
+           let panel,
+           let hostingController = panel.contentViewController as? NSHostingController<ContentView>,
+           panel.contentView?.frame.size != hostingController.preferredContentSize {
+            panel.setContentSize(hostingController.preferredContentSize)
+        } else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+        }
     }
 
     private func positionAtTopRightOfScreen(_ panel: NSPanel) {

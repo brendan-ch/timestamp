@@ -50,7 +50,7 @@ struct TimestampApp: App {
         .commands {
             CommandMenu("Timer") {
                 Button("Close Timer Window") {
-                    TimerWindowController.shared.closeTimerWindow()
+                    TimerWindowController.shared.closeFocusedWindow()
                 }
                 .keyboardShortcut("w", modifiers: .command)
             }

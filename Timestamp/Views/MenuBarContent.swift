@@ -13,21 +13,12 @@ struct MenuBarContent: View {
 
     let timerContext: TimerContext
 
-    private var isRunning: Bool {
-        switch timerContext.state {
-        case .pending(_):
-            return false
-        case .running(_):
-            return true
-        }
-    }
-
     var body: some View {
         Button("Show Timer") {
             TimerWindowController.shared.showTimerWindow()
         }
 
-        if isRunning {
+        if timerContext.isRunning {
             Button("Stop Timer") {
                 try? timerContext.stop()
             }
