@@ -103,7 +103,7 @@ struct ContentView: View {
         }
         .padding()
         .frame(width: 320)
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .topTrailing) {
             Button {
                 TimerWindowController.shared.closeTimerWindow()
             } label: {
@@ -114,7 +114,6 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Close window")
             .padding(8)
-            .ignoresSafeArea(edges: .top)
         }
     }
 

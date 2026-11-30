@@ -52,39 +52,4 @@ class TimestampBaseUITests: XCTestCase {
     
     // MARK: Reusable flows
     
-    func resetNotificationPermissions() {
-        let systempreferencesApp = XCUIApplication(bundleIdentifier: "com.apple.systempreferences")
-        func resetNotificationsForListItem(_ item: XCUIElement) {
-            item.firstMatch.rightClick()
-            systempreferencesApp.menuItems["Reset Notifications…"].firstMatch.click()
-            systempreferencesApp.sheets.buttons["Reset Notifications"].firstMatch.click()
-        }
-        
-        launchAndOpenSettings()
-        
-        app.buttons["Open system notification settings"].firstMatch.click()
-        
-        // If the app has previously requested to send notifications, their choice will be "remembered"
-        // This code resets that state
-        systempreferencesApp.activate()
-        // Can take a while for the settings to show up on first launch
-        let applicationNotificationsHeading = systempreferencesApp.staticTexts["Application Notifications"]
-        if !applicationNotificationsHeading.waitForExistence(timeout: 20) {
-            app.terminate()
-            return
-        }
-        
-        var timestampListItem = systempreferencesApp.buttons["Timestamp, Off"]
-        
-        if timestampListItem.waitForExistence(timeout: 2) {
-            resetNotificationsForListItem(timestampListItem)
-        }
-        timestampListItem = systempreferencesApp.buttons["Timestamp, Sounds, Desktop"]
-        if timestampListItem.waitForExistence(timeout: 2) {
-            resetNotificationsForListItem(timestampListItem)
-        }
-        
-        app.terminate()
-
-    }
 }

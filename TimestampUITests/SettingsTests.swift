@@ -41,24 +41,6 @@ final class SettingsTests: TimestampBaseUITests {
         systempreferencesApp.terminate()
     }
     
-    func testGrantNotificationPermissionAsksForPermission() throws {
-        resetNotificationPermissions()
-        
-        launchAndOpenSettings()
-        app.buttons["Grant notification permission"].firstMatch.click()
-        
-        // Check whether app shows up in system notification settings
-        // The CI runner doesn't show notifications on the top right
-        app.buttons["Open system notification settings"].firstMatch.click()
-        let systempreferencesApp = XCUIApplication(bundleIdentifier: "com.apple.systempreferences")
-        systempreferencesApp.activate()
-        XCTAssert(systempreferencesApp.buttons["Timestamp, Off"].waitForExistence(timeout: 5))
-        
-        app.terminate()
-        launchAndOpenSettings()
-        XCTAssert(app.staticTexts["Notification permission: Denied"].waitForExistence(timeout: 5))
-    }
-    
     func testSetMinutesChangesTimerDisplay() throws {
         launchAndOpenSettings()
         

@@ -78,7 +78,6 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         panel.standardWindowButton(.closeButton)?.isHidden = true
         panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
         panel.standardWindowButton(.zoomButton)?.isHidden = true
-        panel.delegate = self
 
         if let timerContext, let notificationsContext {
             let hostingController = NSHostingController(
@@ -95,7 +94,7 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         if let savedFrame = UserDefaults.standard.string(forKey: Self.userFrameDefaultsKey) {
             panel.setFrame(from: savedFrame)
         } else {
-            positionAtTopRightOfScreen(panel)
+            panel.center()
         }
 
         return panel

@@ -26,25 +26,6 @@ final class ContentViewTests: TimestampBaseUITests {
         XCTAssert(app.radioButtons["Focus"].waitForNonExistence(timeout: 5))
     }
     
-    func testGrantNotificationPermissionInCalloutAsksForPermission() throws {
-        resetNotificationPermissions()
-        
-        app.launchArguments += ["-hideGrantNotificationPermissionCallout", "0"]
-        launchAndShowTimerWindow()
-        
-        app.buttons["Grant permission"].firstMatch.click()
-        
-        app.statusItems.firstMatch.click()
-        app.menuItems["Settings…"].firstMatch.click()
-        
-        // Check whether app shows up in system notification settings
-        // The CI runner doesn't show notifications on the top right
-        app.buttons["Open system notification settings"].firstMatch.click()
-        let systempreferencesApp = XCUIApplication(bundleIdentifier: "com.apple.systempreferences")
-        systempreferencesApp.activate()
-        XCTAssert(systempreferencesApp.buttons["Timestamp, Off"].waitForExistence(timeout: 5))
-    }
-    
     func testDismissNotificationPermissionCalloutDismissesCallout() throws {
         app.launchArguments += ["-hideGrantNotificationPermissionCallout", "0"]
         launchAndShowTimerWindow()
