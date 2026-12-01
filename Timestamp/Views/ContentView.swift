@@ -23,23 +23,14 @@ struct ContentView: View {
         }
     }
     
-    private var isRunning: Bool {
-        switch timerContext.state {
-        case .pending(_):
-            return false
-        case .running(_):
-            return true
-        }
-
-    }
     private var buttonText: String {
-        isRunning ? "Stop" : "Start"
+        timerContext.isRunning ? "Stop" : "Start"
     }
     
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                if !isRunning {
+                if !timerContext.isRunning {
                     Picker("Timer mode", selection: $timerModeSelection) {
                         Text("Focus").tag(TimerMode.focusMode)
                         Text("Break").tag(TimerMode.breakMode)
@@ -64,19 +55,12 @@ struct ContentView: View {
                 }
                 .hidden()
                 .keyboardShortcut(",", modifiers: .command)
-                
-                Menu {
-                    Button("Settings") {
-                        openSettingsWindow()
-                    }
-                    Button("Quit", action: quit)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .accessibilityLabel("Options")
-                }
             }
             .frame(minHeight: 32)
-            
+            // Keep the timer mode row clear of the X button in the window's
+            // top-leading corner
+            .padding(.top, 14)
+
             if !hideGrantNotificationPermissionCallout {
                 NotificationPermissionCalloutView() {
                     hideGrantNotificationPermissionCallout = true
@@ -88,7 +72,7 @@ struct ContentView: View {
             
             HStack {
                 Button {
-                    if isRunning {
+                    if timerContext.isRunning {
                         try? timerContext.stop()
                     } else {
                         try? timerContext.start()
@@ -113,15 +97,24 @@ struct ContentView: View {
         }
         .padding()
         .frame(width: 320)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(alignment: .topLeading) {
+            Button {
+                TimerWindowController.shared.closeTimerWindow()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close window")
+            .padding(6)
+        }
     }
-    
+
     private func openSettingsWindow() {
         openWindow(id: "settings")
         NSApp.bringToFront(windowTitle: "Timestamp Settings")
-    }
-    
-    private func quit() {
-        NSApp.terminate(nil)
     }
 }
 

@@ -39,6 +39,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		20A0EA8830BDF84600F14B2D /* Windowing */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Windowing;
+			sourceTree = "<group>";
+		};
 		20D117A72F1811BE0022CBAF /* Timestamp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Timestamp;
@@ -98,6 +103,7 @@
 				20D117A62F1811BE0022CBAF /* Products */,
 				20D117D62F1819780022CBAF /* .github */,
 				20B7822F2F36AFF100E8B3F4 /* Timestamp.icon */,
+				20A0EA8830BDF84600F14B2D /* Windowing */,
 			);
 			sourceTree = "<group>";
 		};
@@ -127,6 +133,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				20A0EA8830BDF84600F14B2D /* Windowing */,
 				20D117A72F1811BE0022CBAF /* Timestamp */,
 			);
 			name = Timestamp;

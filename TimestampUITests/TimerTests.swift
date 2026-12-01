@@ -10,7 +10,7 @@ import XCTest
 final class TimerTests: TimestampBaseUITests {
     func testStartStopTimer() throws {
         appendDefaultTimerLaunchArguments()
-        launchAndOpenMenuBarWindow()
+        launchAndShowTimerWindow()
         
         app.buttons["Start"].firstMatch.click()
         
@@ -30,9 +30,8 @@ final class TimerTests: TimestampBaseUITests {
     func testTimerAutomaticallyStops() throws {
         appendDefaultTimerLaunchArguments()
         app.launchArguments += ["-focusIntervalSeconds", "2"]
-        app.launch()
+        launchAndShowTimerWindow()
         
-        app.statusItems.firstMatch.click()
         app.buttons["Start"].firstMatch.click()
         
         // New behavior: timer automatically switches to break mode

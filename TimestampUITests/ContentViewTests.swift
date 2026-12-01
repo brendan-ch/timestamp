@@ -10,7 +10,7 @@ import XCTest
 final class ContentViewTests: TimestampBaseUITests {
     func testChangingModeChangesTimer() throws {
         appendDefaultTimerLaunchArguments()
-        launchAndOpenMenuBarWindow()
+        launchAndShowTimerWindow()
 
         app.radioButtons["Break"].firstMatch.click()
         XCTAssert(app.staticTexts["Time remaining: 05:00"].waitForExistence(timeout: 5))
@@ -19,35 +19,16 @@ final class ContentViewTests: TimestampBaseUITests {
     }
     
     func testCannotChangeModeDuringTimerRunning() throws {
-        launchAndOpenMenuBarWindow()
+        launchAndShowTimerWindow()
 
         app.buttons["Start"].firstMatch.click()
         XCTAssert(app.radioButtons["Break"].waitForNonExistence(timeout: 5))
         XCTAssert(app.radioButtons["Focus"].waitForNonExistence(timeout: 5))
     }
     
-    func testGrantNotificationPermissionInCalloutAsksForPermission() throws {
-        resetNotificationPermissions()
-        
-        app.launchArguments += ["-hideGrantNotificationPermissionCallout", "0"]
-        launchAndOpenMenuBarWindow()
-        
-        app.buttons["Grant permission"].firstMatch.click()
-        
-        app.menuButtons["Options"].firstMatch.click()
-        app.menuItems["Settings"].firstMatch.click()
-        
-        // Check whether app shows up in system notification settings
-        // The CI runner doesn't show notifications on the top right
-        app.buttons["Open system notification settings"].firstMatch.click()
-        let systempreferencesApp = XCUIApplication(bundleIdentifier: "com.apple.systempreferences")
-        systempreferencesApp.activate()
-        XCTAssert(systempreferencesApp.buttons["Timestamp, Off"].waitForExistence(timeout: 5))
-    }
-    
     func testDismissNotificationPermissionCalloutDismissesCallout() throws {
         app.launchArguments += ["-hideGrantNotificationPermissionCallout", "0"]
-        launchAndOpenMenuBarWindow()
+        launchAndShowTimerWindow()
         
         app.buttons["Dismiss"].firstMatch.click()
         

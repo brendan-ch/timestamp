@@ -16,6 +16,16 @@ internal class TimerContext {
     ]
     
     private(set) var state: State = .pending(mode: .focusMode)
+
+    /// Whether the timer is currently running (i.e. the state is `running`).
+    var isRunning: Bool {
+        switch state {
+        case .pending(_):
+            return false
+        case .running(_):
+            return true
+        }
+    }
     
     /// Stores information about the last timer start.
     /// Does not get cleared on timer stop or expiration.
