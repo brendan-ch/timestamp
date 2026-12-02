@@ -28,88 +28,76 @@ struct ContentView: View {
     }
     
     var body: some View {
-        VStack(spacing: 16) {
-            HStack {
-                if !timerContext.isRunning {
-                    Picker("Timer mode", selection: $timerModeSelection) {
-                        Text("Focus").tag(TimerMode.focusMode)
-                        Text("Break").tag(TimerMode.breakMode)
+        VStack(spacing: 0) {
+            WindowDragBarView()
+            
+            VStack(spacing: 16) {
+                HStack {
+                    if !timerContext.isRunning {
+                        Picker("Timer mode", selection: $timerModeSelection) {
+                            Text("Focus").tag(TimerMode.focusMode)
+                            Text("Break").tag(TimerMode.breakMode)
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        
+                        Button {
+                            timerModeSelection = timerModeSelection.next()
+                        } label: {
+                            EmptyView()
+                        }
+                        .hidden()
+                        .keyboardShortcut("`", modifiers: [])
                     }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
+                    Spacer()
                     
                     Button {
-                        timerModeSelection = timerModeSelection.next()
+                        openSettingsWindow()
                     } label: {
                         EmptyView()
                     }
                     .hidden()
-                    .keyboardShortcut("`", modifiers: [])
+                    .keyboardShortcut(",", modifiers: .command)
                 }
-                Spacer()
                 
-                Button {
-                    openSettingsWindow()
-                } label: {
-                    EmptyView()
-                }
-                .hidden()
-                .keyboardShortcut(",", modifiers: .command)
-            }
-            .frame(minHeight: 32)
-            // Keep the timer mode row clear of the X button in the window's
-            // top-leading corner
-            .padding(.top, 14)
-
-            if !hideGrantNotificationPermissionCallout {
-                NotificationPermissionCalloutView() {
-                    hideGrantNotificationPermissionCallout = true
-                }
-            }
-            
-            ClockView()
-                .environment(timerContext)
-            
-            HStack {
-                Button {
-                    if timerContext.isRunning {
-                        try? timerContext.stop()
-                    } else {
-                        try? timerContext.start()
-                    }
-                } label: {
-                    HStack {
-                        Text(buttonText)
+                if !hideGrantNotificationPermissionCallout {
+                    NotificationPermissionCalloutView() {
+                        hideGrantNotificationPermissionCallout = true
                     }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .keyboardShortcut(.space, modifiers: [])
+                
+                ClockView()
+                    .environment(timerContext)
+                
+                HStack {
+                    Button {
+                        if timerContext.isRunning {
+                            try? timerContext.stop()
+                        } else {
+                            try? timerContext.start()
+                        }
+                    } label: {
+                        HStack {
+                            Text(buttonText)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.space, modifiers: [])
+                }
             }
-        }
-        .onChange(of: timerModeSelection) {
-            try? timerContext.updatePendingTimerFromProvidedMode(timerModeSelection)
-        }
-        .onChange(of: timerContext.state) {
-            if case .pending(let mode) = timerContext.state {
-                timerModeSelection = mode
+            .onChange(of: timerModeSelection) {
+                try? timerContext.updatePendingTimerFromProvidedMode(timerModeSelection)
             }
+            .onChange(of: timerContext.state) {
+                if case .pending(let mode) = timerContext.state {
+                    timerModeSelection = mode
+                }
+            }
+            .padding()
         }
-        .padding()
         .frame(width: 320)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(alignment: .topLeading) {
-            Button {
-                TimerWindowController.shared.closeTimerWindow()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close window")
-            .padding(6)
-        }
     }
 
     private func openSettingsWindow() {
