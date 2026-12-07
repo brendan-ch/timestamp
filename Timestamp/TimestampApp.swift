@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 import UserNotifications
 
 @main
@@ -15,6 +16,8 @@ struct TimestampApp: App {
     @State private var menuBarText: String? = nil
 
     init() {
+        SingleInstanceGuard.exitIfDuplicateInstance()
+
         let timerContext = TimerContext()
         let notificationsContext = NotificationsContext()
 
@@ -28,6 +31,11 @@ struct TimestampApp: App {
         notificationsContext.defaultActionHandler = {
             TimerWindowController.shared.showTimerWindow()
         }
+
+        // Leave login launches to the "Open on login" login item alone;
+        // AppKit's own restore-on-login relaunch would race it and can
+        // yield a second copy.
+        NSApplication.shared.disableRelaunchOnLogin()
 
         // Show the timer window on launch
         DispatchQueue.main.async {

@@ -30,6 +30,12 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
     /// was moved. The window is only positioned by us if this key is absent.
     private static let userFrameDefaultsKey = "TimerWindowUserFrame"
 
+    /// Distributed notification asking the running copy to show the timer
+    /// window, posted by a duplicate copy before it exits.
+    static let showTimerDistributedNotificationName = Notification.Name(
+        "dev.bchen.Clockwise.showTimer"
+    )
+
     private var timerContext: TimerContext?
     private var notificationsContext: NotificationsContext?
     private var panel: NSPanel?
@@ -39,6 +45,21 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
     func configure(timerContext: TimerContext, notificationsContext: NotificationsContext) {
         self.timerContext = timerContext
         self.notificationsContext = notificationsContext
+        observeShowTimerRequests()
+    }
+
+    /// Shows the timer window when a duplicate copy defers to this one.
+    private func observeShowTimerRequests() {
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(showTimerRequested(_:)),
+            name: Self.showTimerDistributedNotificationName,
+            object: nil
+        )
+    }
+
+    @objc private func showTimerRequested(_ notification: Notification) {
+        showTimerWindow()
     }
 
     /// Brings the timer window to the front, creating it if necessary.
