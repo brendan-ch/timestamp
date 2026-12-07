@@ -17,12 +17,6 @@ struct ContentView: View {
     /// Must be kept in sync manually with the timer context.
     @State private var timerModeSelection: TimerMode = .focusMode
     
-    @State private var hideGrantNotificationPermissionCallout = false {
-        didSet {
-            UserDefaults.standard.set(hideGrantNotificationPermissionCallout, forKey: UserDefaults.hideGrantNotificationPermissionCallout)
-        }
-    }
-    
     private var buttonText: String {
         timerContext.isRunning ? "Stop" : "Start"
     }
@@ -61,12 +55,6 @@ struct ContentView: View {
             // top-leading corner
             .padding(.top, 14)
 
-            if !hideGrantNotificationPermissionCallout {
-                NotificationPermissionCalloutView() {
-                    hideGrantNotificationPermissionCallout = true
-                }
-            }
-            
             ClockView()
                 .environment(timerContext)
             
@@ -121,5 +109,4 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(TimerContext())
-        .environment(NotificationsContext())
 }
