@@ -21,10 +21,7 @@ struct TimestampApp: App {
         _timerContext = State(initialValue: timerContext)
         _notificationsContext = State(initialValue: notificationsContext)
 
-        TimerWindowController.shared.configure(
-            timerContext: timerContext,
-            notificationsContext: notificationsContext
-        )
+        TimerWindowController.shared.configure(timerContext: timerContext)
         notificationsContext.defaultActionHandler = {
             TimerWindowController.shared.showTimerWindow()
         }

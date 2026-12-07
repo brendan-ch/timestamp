@@ -25,13 +25,4 @@ final class ContentViewTests: TimestampBaseUITests {
         XCTAssert(app.radioButtons["Break"].waitForNonExistence(timeout: 5))
         XCTAssert(app.radioButtons["Focus"].waitForNonExistence(timeout: 5))
     }
-    
-    func testDismissNotificationPermissionCalloutDismissesCallout() throws {
-        app.launchArguments += ["-hideGrantNotificationPermissionCallout", "0"]
-        launchAndShowTimerWindow()
-        
-        app.buttons["Dismiss"].firstMatch.click()
-        
-        XCTAssert(app.staticTexts["Grant notification permission to receive timer notifications."].waitForNonExistence(timeout: 5))
-    }
 }
