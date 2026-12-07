@@ -37,14 +37,12 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
     )
 
     private var timerContext: TimerContext?
-    private var notificationsContext: NotificationsContext?
     private var panel: NSPanel?
 
-    /// Provides the contexts which the timer window's content observes.
+    /// Provides the context which the timer window's content observes.
     /// Must be called before the first call to `showTimerWindow()`.
-    func configure(timerContext: TimerContext, notificationsContext: NotificationsContext) {
+    func configure(timerContext: TimerContext) {
         self.timerContext = timerContext
-        self.notificationsContext = notificationsContext
         observeShowTimerRequests()
     }
 
@@ -107,7 +105,7 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
     }
 
     private func createPanel() -> NSPanel {
-        guard let timerContext, let notificationsContext else {
+        guard let timerContext else {
             preconditionFailure("TimerWindowController must be configured before creating the timer panel")
         }
 
@@ -133,14 +131,12 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         let hostingController = NSHostingController(
             rootView: ContentView()
                 .environment(timerContext)
-                .environment(notificationsContext)
         )
         hostingController.sizingOptions = .preferredContentSize
         panel.contentViewController = hostingController
         panel.setContentSize(hostingController.view.fittingSize)
 
         // Keep the panel hugging its content when the content height changes
-        // (e.g. the notification permission callout being dismissed)
         hostingController.addObserver(
             self,
             forKeyPath: "preferredContentSize",
