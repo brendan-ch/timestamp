@@ -68,7 +68,22 @@ final class TimerWindowController: NSObject, NSWindowDelegate {
         // Also needed for showing while the app is inactive (e.g. when the
         // user clicks a notification while another app is frontmost)
         panel.orderFrontRegardless()
-        NSApp.activate()
+        activateApp()
+    }
+
+    /// Makes this app the active app so the panel receives keyboard input.
+    ///
+    /// `NSApp.activate()` only *requests* activation, and the system denies
+    /// the request whenever the user is not interacting with this app:
+    /// launching from the login item, the show-timer handoff from a
+    /// duplicate copy, and a notification click which resolves to another
+    /// copy all leave the panel visible but without focus.
+    /// `NSRunningApplication.activate(options:)` is the non-deprecated
+    /// equivalent of `NSApp.activate(ignoringOtherApps: true)`.
+    private func activateApp() {
+        _ = NSRunningApplication.current.activate(
+            options: [.activateIgnoringOtherApps]
+        )
     }
 
     /// Closes the timer window. The window is kept around for the next
