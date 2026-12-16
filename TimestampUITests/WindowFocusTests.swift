@@ -55,6 +55,10 @@ final class WindowFocusTests: TimestampBaseUITests {
                 + "\(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "nil")"
         )
         XCTAssert(app.buttons["Start"].waitForExistence(timeout: 5))
+
+        // The panel must also be the key window: space starts the timer.
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssert(app.buttons["Stop"].waitForExistence(timeout: 5))
     }
 
     /// A duplicate copy which defers to this one asks it to show the
@@ -79,5 +83,9 @@ final class WindowFocusTests: TimestampBaseUITests {
                 + "\(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "nil")"
         )
         XCTAssert(app.buttons["Start"].waitForExistence(timeout: 5))
+
+        // The panel must also be the key window: space starts the timer.
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssert(app.buttons["Stop"].waitForExistence(timeout: 5))
     }
 }
